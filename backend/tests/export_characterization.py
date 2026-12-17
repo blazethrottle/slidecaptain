@@ -25,8 +25,11 @@ EXCLUDED_PARTS = ("docProps/core.xml", "docProps/app.xml")
 
 # 저장소 안의 샘플 덱. 슬라이드가 0장인 q2a, q2b, q2c 덱은 내보내기가 거절되므로 특성화 대상이 아니다
 # (거절 동작은 test_cli_contract.py가 고정한다).
+# sample_deck은 기준을 뜬 때(main 15207cb)의 samples/sample_deck.json을 그대로 얼린 사본이다. 2026-12-17 슬라이드
+# 검사기 기준에 맞춰 samples/sample_deck.json의 문구를 고쳤으므로(mailbox #396 CEO 박스 검증), 엔진 불변 비교는
+# 이 사본으로 한다.
 CASES = {
-    "sample_deck": (BACKEND / "samples" / "sample_deck.json", None),
+    "sample_deck": (BACKEND / "tests" / "fixtures" / "export-characterization-sample.json", None),
     "q3b_project": (BACKEND / "tests" / "fixtures" / "q3b-project.json", "deck"),
 }
 
