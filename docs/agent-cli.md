@@ -9,11 +9,13 @@
 
 ```
 python -m slidecaptain quality <deck.json> [--json]
-python -m slidecaptain export  <deck.json> [--out 폴더] [--final] [--json] [--preview]
+python -m slidecaptain export  <deck.json> [--out 폴더] [--final] [--json] [--preview] [--check] [--checker 경로] [--check-mode reading]
+python -m slidecaptain check   <pptx> [--checker 경로] [--mode reading] [--json]
 ```
 
 - `--json`: 표준 출력에 JSON 한 개만 씁니다. 사람이 읽는 안내는 표준 오류로 갑니다. 종료 코드는 `--json`이 없을 때와 같습니다.
 - `--preview`: PPTX 옆 `<PPTX 이름>.preview/` 폴더에 장별 PNG(`slide-01.png`…), 검토용 `index.html`, `preview.json`을 만듭니다.
+- `--check`: 만든 PPTX에 팀 슬라이드 검사기를 하위 프로세스로 실행합니다. `check`는 이미 있는 PPTX에 같은 검사만 합니다. 자세한 것은 아래 「슬라이드 검사기」.
 - `--out`을 빼면 덱 옆 `exports/`에 씁니다. 같은 폴더에 다시 내보내면 `_v002`처럼 새 판으로 쓰고 이전 파일을 덮지 않습니다.
 - 덱 옆에 `sources/` 폴더가 있으면 근거 자료로 읽습니다. 프리셋은 기본값에 덱의 `meta.preset_overrides`를 더합니다(웹앱의 전역 프리셋 파일은 읽지 않습니다).
 - `--json` 없는 출력과 인자는 종전과 같습니다. `quality`는 지금처럼 점검 결과 JSON을 그대로 출력합니다.
@@ -29,6 +31,10 @@ python -m slidecaptain export  <deck.json> [--out 폴더] [--final] [--json] [--
 | export | 1 | `deck_not_found`, `unsupported_project_format`, `deck_invalid`, `out_not_directory` | 입력 문제. 출력 파일을 만들지 않습니다 |
 | export | 1 | `quality_blocked` | 슬라이드 0장, 또는 `--final`인데 제출본 조건 미충족. 출력 파일을 만들지 않습니다. JSON에 `quality`가 있습니다 |
 | export | 1 | `export_failed` | 쓰기 실패(권한, 공간, 잠금) |
+| export | 3 | `slide_check_failed`, `slide_check_error`, `checker_missing` | `--check`일 때 검사 불통과. PPTX와 기록은 만들어 둡니다 |
+| check | 0 | `slide_check_passed` | 검사기 종료 코드 0 |
+| check | 3 | `slide_check_failed`, `slide_check_error`, `checker_missing` | 검사기 종료 코드 1, 그 밖의 코드나 실행 실패, 검사기 없음 |
+| check | 1 | `pptx_not_found` | 검사할 PPTX가 없음 |
 | 둘 다 | 2 | 없음 | 인자 오류(argparse). JSON 없이 사용법만 표준 오류로 나옵니다 |
 
 주의: 종전 동작을 지키느라 `export`의 품질 차단은 2가 아니라 1입니다. 실패 이유는 `reason`으로 가립니다.
@@ -41,6 +47,7 @@ python -m slidecaptain export  <deck.json> [--out 폴더] [--final] [--json] [--
 - 실패(`status: "error"`): `message`(사람이 읽는 문장), `errors`(`[{"field": "meta.title", "message": "..."}]`, 덱 칸 문제일 때 채움), 품질 차단이면 `quality`.
 - `quality` 성공: `quality`(사전 점검 보고, 웹앱의 `.quality.json`과 같은 모양).
 - `export` 성공: `pptx`, `quality_path`, `provenance_path`, `slide_count`, `quality`, `preview`(`--preview`가 없으면 `null`).
+- `export`의 `slide_check`(`--check`가 없으면 `null`)와 `check`의 `slide_check`: `status`(`passed`, `failed`, `error`, `checker_missing`), `checker`(쓴 경로), `mode`, `checker_exit_code`, `output`(검사기 출력).
 - `preview`: `status`(`"rendered"` 또는 `"unavailable"`), `reason`(없음일 때 이유), `renderer`(렌더러와 판), `folder`, `html`, `images`(PNG 경로 목록, 장 순서), `slide_count`.
 
 ## 미리보기 렌더러
@@ -50,6 +57,14 @@ python -m slidecaptain export  <deck.json> [--out 폴더] [--final] [--json] [--
 - 도구 경로를 바꾸려면 환경 변수 `SLIDECAPTAIN_SOFFICE`, `SLIDECAPTAIN_PDFTOPPM`을 씁니다.
 - 이 그림은 LibreOffice 그림이라 PowerPoint와 다를 수 있습니다(예: 숫자와 한글 사이 간격). PowerPoint 판정은 회사 PC의 `render-export`와 사람 검토가 합니다. 어떤 렌더러로 그렸는지는 HTML의 렌더러 칸에 적힙니다.
 
+## 슬라이드 검사기
+
+- 검사기는 이 저장소에 없습니다. 위치는 `--checker` 옵션, 환경 변수 `SLIDECAPTAIN_SLIDE_CHECK`, 기본값 `/workspace/design/tools/slide_check/slide_check.py` 순서로 정합니다.
+- 실행 모양: `<파이썬> <검사기> <pptx> --mode <모드> [SLIDECAPTAIN_SLIDE_CHECK_ARGS의 추가 인자]`. 검사기가 `.py`가 아니면 직접 실행합니다. 제한 시간은 300초입니다.
+- 검사기가 없으면 통과로 치지 않고 `checker_missing`(종료 코드 3)으로 실패합니다.
+- 내부 표시 목록(외부 표시어, 금지 문구 같은 목록)과 그 내용은 이 공개 저장소에 넣지 않습니다. 목록 경로는 `SLIDECAPTAIN_SLIDE_CHECK_ARGS`로 검사기에 넘깁니다. 이 저장소에 목록 파일이나 검사기가 추적되지 않는지 `test_slide_check_cli.py`가 확인합니다.
+- 검사기 자체는 이 저장소에서 고치지 않습니다.
+
 ## 로그인과 네트워크
 
-`quality`, `export`, `--preview`는 Claude, ChatGPT(Codex) 로그인과 네트워크를 쓰지 않습니다. 빈 홈 폴더와 막힌 프록시에서 돌려 AI 연결 모듈을 불러오지 않는지 `test_cli_contract.py`가 확인합니다. 로그인이 필요한 곳은 웹앱의 AI 생성 경로(`serve`)뿐입니다.
+`quality`, `export`, `--preview`, `check`는 Claude, ChatGPT(Codex) 로그인과 네트워크를 쓰지 않습니다. 빈 홈 폴더와 막힌 프록시에서 돌려 AI 연결 모듈을 불러오지 않는지 `test_cli_contract.py`가 확인합니다. 로그인이 필요한 곳은 웹앱의 AI 생성 경로(`serve`)뿐입니다.

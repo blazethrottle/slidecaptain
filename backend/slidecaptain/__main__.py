@@ -2,6 +2,7 @@
 
 - python -m slidecaptain export <deck.json> [--out DIR] [--final] [--json] [--preview]
 - python -m slidecaptain quality <deck.json> [--json]
+- python -m slidecaptain check <file.pptx> [--checker PATH] [--mode MODE] [--json]
 - python -m slidecaptain serve [--data-dir PATH] [--port N] [--model MODEL]
 """
 
@@ -29,6 +30,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("--json", action="store_true", help="결과를 기계가 읽는 JSON 한 개로 표준 출력에 쓴다 (docs/agent-cli.md)")
     p_export.add_argument("--preview", action="store_true",
                           help="PPTX 옆에 장별 PNG와 검토용 HTML을 만든다 (LibreOffice 필요, 없으면 PPTX만 만들고 이유를 남긴다)")
+    p_export.add_argument("--check", action="store_true",
+                          help="만든 PPTX에 슬라이드 검사기를 돌린다. 통과하지 못하거나 검사기가 없으면 종료 코드 3")
+    _add_checker_options(p_export, mode_flag="--check-mode")
+
+    p_check = sub.add_parser("check", help="PPTX에 슬라이드 검사기를 돌린다 (검사기는 이 저장소 밖, 위치는 설정값)")
+    p_check.add_argument("pptx", type=Path)
+    _add_checker_options(p_check, mode_flag="--mode")
+    p_check.add_argument("--json", action="store_true", help="결과를 계약 JSON으로 출력한다")
 
     p_quality = sub.add_parser("quality", help="AI 호출 없이 사전 점검 결과를 JSON으로 출력한다")
     p_quality.add_argument("deck", type=Path)
@@ -76,6 +85,12 @@ class _CliFailure(Exception):
         self.message = message
         self.errors = errors or []
         self.quality = quality
+
+
+def _add_checker_options(parser, *, mode_flag: str) -> None:
+    parser.add_argument("--checker", type=Path, default=None,
+                        help="슬라이드 검사기 경로 (기본: 환경 변수 SLIDECAPTAIN_SLIDE_CHECK, 없으면 팀 박스 기본 위치)")
+    parser.add_argument(mode_flag, dest="check_mode", default="reading", help="검사기 모드 (기본 reading)")
 
 
 def _validation_errors(exc: ValidationError) -> list[dict]:
@@ -186,6 +201,11 @@ def _export(args) -> int:
         deck = _read_deck(args.deck)
         plan, _ = _plan_and_quality(deck, args.deck)
         preview = make_preview(result, deck, plan.slides, quality)
+    check = None
+    if args.check:
+        from slidecaptain.export.slide_checker import checker_path, run_check
+
+        check = run_check(result, checker_path(args.checker), args.check_mode)
     human = sys.stderr if args.json else sys.stdout
     print(f"검수 전 초안 내보내기 완료: {result}", file=human)
     print(f"사전 점검 기록: {quality_path}", file=human)
@@ -193,11 +213,33 @@ def _export(args) -> int:
         print(f"미리보기: {preview['html']}" if preview["status"] == "rendered"
               else f"미리보기 없음: {preview['reason']} (검토 요약: {preview['html']})", file=human)
     print("내용과 시각 품질은 검수되지 않았습니다. PPTX 생성 성공은 제출 승인과 다릅니다.", file=human)
+    code, reason = 0, "exported"
+    if check is not None:
+        from slidecaptain.export.slide_checker import REASON
+
+        print(f"슬라이드 검사기: {check['status']} ({check['checker']})", file=human)
+        if check["status"] != "passed":
+            code, reason = 3, REASON[check["status"]]
     if args.json:
-        _emit_json("export", 0, "exported", pptx=str(result), quality_path=str(quality_path),
+        _emit_json("export", code, reason, pptx=str(result), quality_path=str(quality_path),
                    provenance_path=str(result.with_suffix(".provenance.json")), slide_count=quality.slide_count,
-                   quality=quality.model_dump(mode="json"), preview=preview)
-    return 0
+                   quality=quality.model_dump(mode="json"), preview=preview, slide_check=check)
+    return code
+
+
+def _run_check(args) -> int:
+    from slidecaptain.export.slide_checker import REASON, checker_path, run_check
+
+    if not args.pptx.is_file():
+        return _fail(args, "check", _CliFailure("pptx_not_found", f"PPTX 파일을 찾을 수 없습니다: {args.pptx}"))
+    check = run_check(args.pptx, checker_path(args.checker), args.check_mode)
+    code = 0 if check["status"] == "passed" else 3
+    if args.json:
+        _emit_json("check", code, REASON[check["status"]], pptx=str(args.pptx), slide_check=check)
+    else:
+        print(check["output"])
+        print(f"슬라이드 검사기: {check['status']} ({check['checker']})", file=sys.stderr)
+    return code
 
 
 def _run_quality(args) -> int:
@@ -312,6 +354,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_export(args)
     if args.command == "quality":
         return _run_quality(args)
+    if args.command == "check":
+        return _run_check(args)
     if args.command == "pilot":
         return _run_pilot(args)
     if args.command in ("qualification", "render-export", "import-review", "publish-final"):
