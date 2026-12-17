@@ -346,10 +346,10 @@ def capacity_contract(
             "text_max_lines": max_lines(callout["inner_h"], r.box_pt, ls),
         },
         "cards": {
-            "card_badge_max_lines": max_lines(s.card_badge_height, r.footnote_pt, ls),
+            "card_badge_max_lines": max_lines(s.card_badge_height, r.eyebrow_pt, ls),
             "card_heading_max_lines": max_lines(s.card_heading_height, r.body_pt, ls),
             "card_bullets_max_lines": items_that_fit(cards["bullets_h"], r.body_pt, ls, s.bullet_gap),
-            "card_tail_max_lines": max_lines(s.card_tail_height, r.footnote_pt, ls),
+            "card_tail_max_lines": max_lines(s.card_tail_height, r.eyebrow_pt, ls),
         },
         "process": {
             "step_heading_max_lines": max_lines(s.process_heading_height, r.body_pt, ls),

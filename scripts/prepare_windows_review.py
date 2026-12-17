@@ -59,9 +59,9 @@ def basic_deck():
                {"text": "검토 결과와 다음 행동을 함께 기록한다."}]
     cases = [
         ("표지", {"template": "cover", "title": "합성 요청 처리 보고", "subtitle": "표현과 편집 기능 확인용 합성 자료", "date": "2026-10-02"}),
-        ("핵심 요약", {"template": "summary", "conclusion": "접수부터 회신까지 담당자와 확인 항목을 정리한다.", "points": bullets}),
-        ("요청 처리 기준", {"template": "bullet_box", "bullets": bullets, "conclusion": "회신 전에 검토 결과를 확인한다.", "footnote": "실제 회사 업무나 성과를 나타내지 않는 합성 예시"}),
-        ("단계별 담당", {"template": "table", "columns": ["단계", "담당", "확인 항목"], "rows": [["접수", "접수 담당", "요청 내용"], ["검토", "검토 담당", "필요 자료"], ["회신", "접수 담당", "검토 결과"]], "footnote": "합성 운영 예시"}),
+        ("요청은 접수, 검토, 회신 세 단계로 처리한다", {"template": "summary", "conclusion": "접수부터 회신까지 담당자와 확인 항목을 정리한다.", "points": bullets}),
+        ("요청 처리 기준", {"template": "bullet_box", "bullets": bullets, "conclusion": "회신 전에 검토 결과를 확인한다.", "footnote": "실제 회사 업무나 성과를 나타내지 않는 합성 자료"}),
+        ("단계별 담당", {"template": "table", "columns": ["단계", "담당", "확인 항목"], "rows": [["접수", "접수 담당", "요청 내용"], ["검토", "검토 담당", "필요 자료"], ["회신", "접수 담당", "검토 결과"]], "footnote": "합성 운영 자료"}),
         ("회신 방식 비교", {"template": "compare2", "left": {"heading": "개별 회신", "bullets": [{"text": "요청별로 검토 결과를 전달한다."}]}, "right": {"heading": "묶음 회신", "bullets": [{"text": "관련 요청의 검토 결과를 함께 전달한다."}]}, "conclusion": "방식 선택은 요청 내용과 회신 시점에 따라 달라진다."}),
         ("실행 절차", {"template": "divider", "section_no": "02", "section_title": "요청 처리 절차"}),
         ("회신 전 확인", {"template": "callout", "text": "요청 내용과 검토 결과를 대조한 뒤 회신한다.", "tone": "accent1"}),
