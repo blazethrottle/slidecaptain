@@ -1,10 +1,13 @@
 """CLI.
 
-- python -m slidecaptain export <deck.json> [--out DIR]
+- python -m slidecaptain export <deck.json> [--out DIR] [--final] [--preview] [--json]
+- python -m slidecaptain quality <deck.json> [--json]
+- python -m slidecaptain schema
 - python -m slidecaptain serve [--data-dir PATH] [--port N] [--model MODEL]
 """
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -24,9 +27,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("deck", type=Path)
     p_export.add_argument("--out", type=Path, default=None, help="내보내기 폴더 (기본: 덱 옆 exports/)")
     p_export.add_argument("--final", action="store_true", help="검수 통과를 요구한다 (현재는 검수 미구현으로 거절)")
+    p_export.add_argument("--preview", action="store_true",
+                          help="장별 PNG와 검토용 HTML을 <내보낸 이름>.preview/ 에 만든다 (LibreOffice, pdftoppm 필요)")
+    p_export.add_argument("--json", action="store_true", help="결과를 기계가 읽는 JSON 한 개로 표준 출력에 낸다")
 
     p_quality = sub.add_parser("quality", help="AI 호출 없이 사전 점검 결과를 JSON으로 출력한다")
     p_quality.add_argument("deck", type=Path)
+    p_quality.add_argument("--json", action="store_true", help="결과 봉투(command, exit_code, reason, quality)로 출력한다")
+
+    sub.add_parser("schema", help="deck.json 의 JSON Schema 를 출력한다")
 
     for command, help_text in (("qualification", "내보낸 파일의 현재 제출 조건을 확인한다"),
                                ("render-export", "Windows PowerPoint로 저장된 출력 전체를 렌더한다"),
@@ -78,31 +87,110 @@ def _unsupported_project_format(deck_path) -> bool:
     return False
 
 
+RESULT_VERSION = 1
+
+
+def _validation_errors(exc: Exception) -> list[dict]:
+    from pydantic import ValidationError as _VE
+
+    if not isinstance(exc, _VE):
+        return []
+    return [{"loc": ".".join(str(part) for part in err.get("loc", ())), "type": err.get("type", ""),
+             "message": err.get("msg", "")} for err in exc.errors()]
+
+
+def _deck_error_reason(exc: Exception) -> str:
+    errors = _validation_errors(exc)
+    if errors and any(err["type"] == "json_invalid" for err in errors):
+        return "deck_invalid_json"
+    if isinstance(exc, json.JSONDecodeError):
+        return "deck_invalid_json"
+    return "deck_invalid"
+
+
+def _quality_summary(report) -> dict:
+    return {
+        "status": report.status, "slide_count": report.slide_count,
+        "draft_export_allowed": report.draft_export_allowed, "final_export_allowed": report.final_export_allowed,
+        "input_fingerprint": report.input_fingerprint, "artifact_sha256": report.artifact_sha256,
+        "checks": [{"name": c.name, "status": c.status, "evaluated": c.evaluated, "failed": c.failed,
+                    "chapter_ids": c.chapter_ids} for c in report.checks],
+    }
+
+
+def _result(command: str, exit_code: int, reason: str, message: str, **fields) -> dict:
+    """에이전트용 결과 봉투. ok 는 export 면 PPTX 를 만들었는지, quality 면 점검을 마쳤는지다."""
+    result = {"result_version": RESULT_VERSION, "command": command, "ok": exit_code == 0,
+              "exit_code": exit_code, "reason": reason, "message": message, "quality": None, "errors": []}
+    if command == "export":
+        result.update(outputs=None, preview=None)
+    result.update(fields)
+    return result
+
+
+def _emit_json(result: dict) -> int:
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return result["exit_code"]
+
+
 def _run_export(args) -> int:
+    result = _export_result(args)
+    if getattr(args, "json", False):
+        return _emit_json(result)
+    if result["exit_code"] != 0:
+        print(result["message"], file=sys.stderr)
+        return result["exit_code"]
+    print(f"검수 전 초안 내보내기 완료: {result['outputs']['pptx']}")
+    print(f"사전 점검 기록: {result['outputs']['quality']}")
+    print("내용과 시각 품질은 검수되지 않았습니다. PPTX 생성 성공은 제출 승인과 다릅니다.")
+    preview = result.get("preview")
+    if preview is not None:
+        if preview["status"] == "rendered":
+            print(f"미리보기: {preview['html']} ({preview['renderer']})")
+        else:
+            print(f"미리보기 없음: {preview['reason']} 검토 요약: {preview['html']}")
+    return 0
+
+
+def _export_result(args) -> dict:
+    from slidecaptain.models.deck import Deck
+    from slidecaptain.models.quality import QualityReport
+
     if not args.deck.exists():
-        print(f"덱 파일을 찾을 수 없습니다: {args.deck}", file=sys.stderr)
-        return 1
+        return _result("export", 1, "deck_not_found", f"덱 파일을 찾을 수 없습니다: {args.deck}")
     if _unsupported_project_format(args.deck):
-        return 1
+        return _result("export", 1, "deck_unsupported_format",
+                       "프로젝트 형식 기록 때문에 이 버전에서 열 수 없습니다. 파일은 바꾸지 않았습니다.")
     out_dir = args.out if args.out is not None else args.deck.parent / "exports"
     if out_dir.exists() and not out_dir.is_dir():
-        print(f"내보내기 위치가 폴더가 아닙니다: {out_dir}. 폴더 경로를 지정해 주세요.", file=sys.stderr)
-        return 1
+        return _result("export", 1, "out_not_directory",
+                       f"내보내기 위치가 폴더가 아닙니다: {out_dir}. 폴더 경로를 지정해 주세요.")
     try:
         result = export_deck(args.deck, out_dir, final=args.final)
     except QualityExportBlocked as e:
-        print(str(e), file=sys.stderr)
-        return 1
+        return _result("export", 1, "export_blocked", str(e), quality=_quality_summary(e.report))
     except (OSError, StorageError) as e:
-        print(f"내보내기를 수행하지 못했습니다: {e}", file=sys.stderr)
-        return 1
+        return _result("export", 1, "io_error", f"내보내기를 수행하지 못했습니다: {e}")
     except (ValueError, ValidationError) as e:
-        print(f"덱 파일을 읽지 못했습니다: {args.deck}\n원인: {e}", file=sys.stderr)
-        return 1
-    print(f"검수 전 초안 내보내기 완료: {result}")
-    print(f"사전 점검 기록: {result.with_suffix('.quality.json')}")
-    print("내용과 시각 품질은 검수되지 않았습니다. PPTX 생성 성공은 제출 승인과 다릅니다.")
-    return 0
+        return _result("export", 1, _deck_error_reason(e), f"덱 파일을 읽지 못했습니다: {args.deck}\n원인: {e}",
+                       errors=_validation_errors(e))
+    quality_path = result.with_suffix(".quality.json")
+    report = QualityReport.model_validate_json(quality_path.read_text(encoding="utf-8"))
+    preview = None
+    if getattr(args, "preview", False):
+        from slidecaptain.export.preview import build_preview
+
+        deck = Deck.model_validate_json(args.deck.read_text(encoding="utf-8"))
+        sources = load_source_directory(args.deck.parent / "sources")
+        try:
+            preview = build_preview(deck, result, report, sources=sources)
+        except OSError as e:  # PPTX 는 이미 게시됐다. 미리보기만 없다고 알린다.
+            preview = {"status": "unavailable", "renderer": None, "reason": f"미리보기 폴더를 만들지 못했습니다: {e}",
+                       "pdf_fonts": [], "folder": None, "html": None, "record": None, "slides": []}
+    return _result("export", 0, "exported", "검수 전 초안 내보내기 완료. PPTX 생성 성공은 제출 승인과 다릅니다.",
+                   outputs={"pptx": str(result), "quality": str(quality_path),
+                            "provenance": str(result.with_suffix(".provenance.json"))},
+                   quality=_quality_summary(report), preview=preview)
 
 
 def _run_quality(args) -> int:
@@ -112,8 +200,18 @@ def _run_quality(args) -> int:
     from slidecaptain.models.preset import Preset, apply_overrides
     from slidecaptain.pipeline.quality import assess_quality
 
-    if _unsupported_project_format(args.deck):
+    as_json = getattr(args, "json", False)
+
+    def fail(reason: str, message: str, errors=None) -> int:
+        if as_json:
+            return _emit_json(_result("quality", 1, reason, message, errors=errors or []))
+        print(message, file=sys.stderr)
         return 1
+
+    if as_json and not args.deck.exists():
+        return fail("deck_not_found", f"덱 파일을 찾을 수 없습니다: {args.deck}")
+    if _unsupported_project_format(args.deck):
+        return fail("deck_unsupported_format", "프로젝트 형식 기록 때문에 이 버전에서 열 수 없습니다. 파일은 바꾸지 않았습니다.")
     try:
         deck = Deck.model_validate_json(args.deck.read_text(encoding="utf-8"))
         preset = apply_overrides(Preset(), deck.meta.preset_overrides)
@@ -121,11 +219,24 @@ def _run_quality(args) -> int:
         plan = build_render_plan(deck, preset, FontMetrics.load_default(), sources=sources)
         report = assess_quality(deck, preset, plan, sources=sources)
     except (OSError, ValueError, StorageError) as e:
-        print(f"사전 점검을 수행하지 못했습니다: {e}", file=sys.stderr)
-        return 1
-    print(report.model_dump_json(indent=2))
+        reason = _deck_error_reason(e) if isinstance(e, ValueError) else "io_error"
+        return fail(reason, f"사전 점검을 수행하지 못했습니다: {e}", _validation_errors(e))
     # 2는 '아직 제출 가능하지 않음'이다. 실행 오류(1)와 구분한다.
-    return 0 if report.final_export_allowed else 2
+    code = 0 if report.final_export_allowed else 2
+    if as_json:
+        return _emit_json(_result("quality", code, "final_allowed" if code == 0 else "not_final",
+                                  "사전 점검을 마쳤습니다. 종료 코드 2는 완성본 제출 조건을 아직 채우지 못했다는 뜻입니다."
+                                  if code else "사전 점검을 마쳤습니다.",
+                                  quality=json.loads(report.model_dump_json()), ok=True))
+    print(report.model_dump_json(indent=2))
+    return code
+
+
+def _run_schema() -> int:
+    from slidecaptain.models.deck import Deck
+
+    print(json.dumps(Deck.model_json_schema(), ensure_ascii=False, indent=2))
+    return 0
 
 
 def _find_ui_dir() -> Path | None:
@@ -209,6 +320,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_export(args)
     if args.command == "quality":
         return _run_quality(args)
+    if args.command == "schema":
+        return _run_schema()
     if args.command == "pilot":
         return _run_pilot(args)
     if args.command in ("qualification", "render-export", "import-review", "publish-final"):

@@ -1,0 +1,2205 @@
+{
+  "$defs": {
+    "Bullet": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "level": {
+          "default": 0,
+          "enum": [
+            0,
+            1
+          ],
+          "title": "Level",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Bullet",
+      "type": "object"
+    },
+    "BulletBoxSlots": {
+      "properties": {
+        "template": {
+          "const": "bullet_box",
+          "default": "bullet_box",
+          "title": "Template",
+          "type": "string"
+        },
+        "bullets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Bullet"
+          },
+          "title": "Bullets",
+          "type": "array"
+        },
+        "conclusion": {
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "footnote": {
+          "default": "",
+          "title": "Footnote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conclusion"
+      ],
+      "title": "BulletBoxSlots",
+      "type": "object"
+    },
+    "CalloutSlots": {
+      "description": "강조 밴드: 전폭 둥근 사각형에 문장 1~3줄 (2026-09-07 DB-1, 벤치마크 원형 2, 슬라이드 절반에서 관측).\n\ntone은 프리셋 색을 직접 받지 않고 채움 가능한 역할 이름만 받는다: 프리셋이 바뀌면 색이\n따라 바뀌게 하기 위해서다. rule은 테두리 전용 역할이라(DA-3: 벤치마크 테두리 42건 최다,\n채움 0건) 여기서 뺐다.",
+      "properties": {
+        "template": {
+          "const": "callout",
+          "default": "callout",
+          "title": "Template",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "tone": {
+          "default": "surface1",
+          "enum": [
+            "ink",
+            "ink_soft",
+            "accent1",
+            "accent2",
+            "danger",
+            "ok",
+            "surface1",
+            "surface2",
+            "surface3",
+            "surface_danger"
+          ],
+          "title": "Tone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "CalloutSlots",
+      "type": "object"
+    },
+    "Card": {
+      "properties": {
+        "heading": {
+          "title": "Heading",
+          "type": "string"
+        },
+        "bullets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Bullet"
+          },
+          "title": "Bullets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "heading"
+      ],
+      "title": "Card",
+      "type": "object"
+    },
+    "CardItem": {
+      "description": "카드 하나 (2026-09-07 DB-2). badge와 tail은 선택이라 없으면 그 자리를 차지하지 않는다\n(eyebrow/subtitle과 같은 규칙). 본문을 list[Bullet]로 두는 이유는 templateSwitch가 다른\n템플릿의 불릿을 이 자리로 옮길 수 있게 하기 위해서다.",
+      "properties": {
+        "badge": {
+          "default": "",
+          "title": "Badge",
+          "type": "string"
+        },
+        "heading": {
+          "title": "Heading",
+          "type": "string"
+        },
+        "bullets": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Bullet"
+          },
+          "title": "Bullets",
+          "type": "array"
+        },
+        "tail": {
+          "default": "",
+          "title": "Tail",
+          "type": "string"
+        },
+        "emphasis": {
+          "default": false,
+          "title": "Emphasis",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "heading"
+      ],
+      "title": "CardItem",
+      "type": "object"
+    },
+    "CardsSlots": {
+      "description": "카드 2~4개를 가로로 나열한다 (2026-09-07 DB-2). compare2와 달리 결론 상자가 없다:\ncompare2는 두 옵션을 비교해 하나의 결론으로 수렴하지만, cards는 항목을 나란히 소개하거나\n병렬 비교하는 용도라 공통 결론이 필수가 아니다.",
+      "properties": {
+        "template": {
+          "const": "cards",
+          "default": "cards",
+          "title": "Template",
+          "type": "string"
+        },
+        "cards": {
+          "items": {
+            "$ref": "#/$defs/CardItem"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Cards",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cards"
+      ],
+      "title": "CardsSlots",
+      "type": "object"
+    },
+    "Chapter": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "conclusion": {
+          "default": "",
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "template": {
+          "enum": [
+            "cover",
+            "summary",
+            "bullet_box",
+            "table",
+            "compare2",
+            "divider",
+            "callout",
+            "cards",
+            "process",
+            "matrix",
+            "diagram"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "source_refs": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "template"
+      ],
+      "title": "Chapter",
+      "type": "object"
+    },
+    "ChartSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_version": {
+          "const": "comparison-chart-v1",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "comparison_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Comparison Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "bar",
+            "column"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_version",
+        "comparison_id",
+        "kind"
+      ],
+      "title": "ChartSpec",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "inference",
+            "proposal",
+            "unknown"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "caveats": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Caveats",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "kind",
+        "evidence_ids",
+        "caveats"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "CompareSlots": {
+      "properties": {
+        "template": {
+          "const": "compare2",
+          "default": "compare2",
+          "title": "Template",
+          "type": "string"
+        },
+        "left": {
+          "$ref": "#/$defs/Card"
+        },
+        "right": {
+          "$ref": "#/$defs/Card"
+        },
+        "conclusion": {
+          "title": "Conclusion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "left",
+        "right",
+        "conclusion"
+      ],
+      "title": "CompareSlots",
+      "type": "object"
+    },
+    "ComparisonAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Comparison Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "default": "q2b-v1",
+          "enum": [
+            "q2b-v1",
+            "q2e-v1"
+          ],
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "compatible",
+            "incompatible",
+            "insufficient_metadata"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ComparisonReason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "comparison_id",
+        "status",
+        "reasons"
+      ],
+      "title": "ComparisonAssessment",
+      "type": "object"
+    },
+    "ComparisonReason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "missing_metadata",
+            "definition_mismatch",
+            "unit_mismatch",
+            "denominator_mismatch",
+            "entity_mismatch",
+            "period_mismatch",
+            "period_basis_mismatch",
+            "incomplete_period",
+            "overlapping_periods",
+            "unsupported_period",
+            "same_axis_value",
+            "unsupported_normalization"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Id"
+        }
+      },
+      "required": [
+        "code",
+        "field",
+        "message"
+      ],
+      "title": "ComparisonReason",
+      "type": "object"
+    },
+    "CoverSlots": {
+      "description": "표지 슬롯. 보고자는 슬롯이 아니라 메타(DeckMeta.presenter)에서 그리고, 피보고자는 문서에 적지 않는다\n(2026-09-01 파일럿 관찰 6: 종전 audience 필드 제거. 옛 deck.json의 audience 키는 읽을 때 무시된다).",
+      "properties": {
+        "template": {
+          "const": "cover",
+          "default": "cover",
+          "title": "Template",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "default": "",
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "date": {
+          "default": "",
+          "title": "Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "CoverSlots",
+      "type": "object"
+    },
+    "DeckMeta": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "report_type": {
+          "default": "research",
+          "enum": [
+            "research",
+            "approval",
+            "strategy",
+            "weekly",
+            "business",
+            "monthly",
+            "data",
+            "project",
+            "results",
+            "ir"
+          ],
+          "title": "Report Type",
+          "type": "string"
+        },
+        "audience": {
+          "default": "",
+          "title": "Audience",
+          "type": "string"
+        },
+        "presenter": {
+          "default": "",
+          "title": "Presenter",
+          "type": "string"
+        },
+        "preset_overrides": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Preset Overrides",
+          "type": "object"
+        },
+        "report_type_confirmed": {
+          "title": "Report Type Confirmed",
+          "type": "boolean"
+        },
+        "key_message": {
+          "title": "Key Message",
+          "type": "string"
+        },
+        "desired_outcome": {
+          "anyOf": [
+            {
+              "enum": [
+                "facts",
+                "business_plan",
+                "persuasion",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Desired Outcome"
+        },
+        "desired_outcome_other": {
+          "title": "Desired Outcome Other",
+          "type": "string"
+        },
+        "report_details": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Report Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "DeckMeta",
+      "type": "object"
+    },
+    "Derivation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "comparison_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Comparison Id",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "difference",
+            "percent_change"
+          ],
+          "title": "Operation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "comparison_id",
+        "operation"
+      ],
+      "title": "Derivation",
+      "type": "object"
+    },
+    "DerivationReason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "comparison_blocked",
+            "missing_value",
+            "invalid_number",
+            "numeric_limit",
+            "ambiguous_numeric_token",
+            "value_not_in_excerpt",
+            "zero_baseline",
+            "negative_baseline",
+            "unsupported_metric",
+            "reversed_period"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Id"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "DerivationReason",
+      "type": "object"
+    },
+    "DerivedValue": {
+      "additionalProperties": false,
+      "properties": {
+        "derivation_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Derivation Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "default": "q2c-v1",
+          "enum": [
+            "q2c-v1",
+            "q2e-v1"
+          ],
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "computed",
+            "blocked"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "rounded": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rounded"
+        },
+        "reasons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DerivationReason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "unit_conversions": {
+          "items": {
+            "$ref": "#/$defs/UnitConversion"
+          },
+          "title": "Unit Conversions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "derivation_id",
+        "status",
+        "formula"
+      ],
+      "title": "DerivedValue",
+      "type": "object"
+    },
+    "DiagramCanvas": {
+      "additionalProperties": false,
+      "properties": {
+        "page_size": {
+          "const": "preset",
+          "title": "Page Size",
+          "type": "string"
+        },
+        "reading_profile": {
+          "const": "report",
+          "title": "Reading Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_size",
+        "reading_profile"
+      ],
+      "title": "DiagramCanvas",
+      "type": "object"
+    },
+    "DiagramEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "from_node_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "From Node Id",
+          "type": "string"
+        },
+        "to_node_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "To Node Id",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "flow",
+            "reference",
+            "proposal"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "from_node_id",
+        "to_node_id",
+        "relation",
+        "label",
+        "evidence_ids"
+      ],
+      "title": "DiagramEdge",
+      "type": "object"
+    },
+    "DiagramInput": {
+      "additionalProperties": false,
+      "description": "저장할 의미 입력. 근거 ID의 존재 검사는 Deck 전체 또는 공개 파서가 수행한다.",
+      "properties": {
+        "version": {
+          "const": "q3a-v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "canvas": {
+          "$ref": "#/$defs/DiagramCanvas"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/DiagramNode"
+          },
+          "maxItems": 12,
+          "minItems": 2,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/DiagramEdge"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "title": "Edges",
+          "type": "array"
+        },
+        "layout_variant": {
+          "const": "flow_horizontal",
+          "title": "Layout Variant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "canvas",
+        "nodes",
+        "edges",
+        "layout_variant"
+      ],
+      "title": "DiagramInput",
+      "type": "object"
+    },
+    "DiagramNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "step",
+            "entity",
+            "decision",
+            "outcome"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "inference",
+            "proposal",
+            "unknown"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "caveats": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Caveats",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "content",
+        "kind",
+        "evidence_ids",
+        "caveats"
+      ],
+      "title": "DiagramNode",
+      "type": "object"
+    },
+    "DiagramSlots": {
+      "additionalProperties": false,
+      "description": "도식의 의미 입력만 저장한다. 배치/검수 결과는 계산 출력에만 존재한다.",
+      "properties": {
+        "template": {
+          "const": "diagram",
+          "default": "diagram",
+          "title": "Template",
+          "type": "string"
+        },
+        "diagram": {
+          "$ref": "#/$defs/DiagramInput"
+        },
+        "footnote": {
+          "default": "",
+          "title": "Footnote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "diagram"
+      ],
+      "title": "DiagramSlots",
+      "type": "object"
+    },
+    "DividerSlots": {
+      "properties": {
+        "template": {
+          "const": "divider",
+          "default": "divider",
+          "title": "Template",
+          "type": "string"
+        },
+        "section_no": {
+          "default": "",
+          "title": "Section No",
+          "type": "string"
+        },
+        "section_title": {
+          "title": "Section Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section_title"
+      ],
+      "title": "DividerSlots",
+      "type": "object"
+    },
+    "DocumentChangeReview": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_version": {
+          "const": "document-change-v1",
+          "default": "document-change-v1",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "document_replacement",
+            "evidence_migration"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "base_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Base Fingerprint",
+          "type": "string"
+        },
+        "changed_paths": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Changed Paths",
+          "type": "array"
+        },
+        "requires_independent_review": {
+          "const": true,
+          "default": true,
+          "title": "Requires Independent Review",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reason",
+        "base_fingerprint",
+        "changed_paths"
+      ],
+      "title": "DocumentChangeReview",
+      "type": "object"
+    },
+    "ElementEdit": {
+      "additionalProperties": false,
+      "description": "요소 하나의 수정. 칸은 모두 선택이다. 효과가 없는 값은 슬라이드 검증이 버린다(normalize_edits).",
+      "properties": {
+        "dx_pt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dx Pt"
+        },
+        "dy_pt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dy Pt"
+        },
+        "font_scale": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "gt": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Font Scale"
+        },
+        "text_color": {
+          "anyOf": [
+            {
+              "enum": [
+                "text",
+                "accent",
+                "accent1",
+                "accent2",
+                "danger",
+                "ok",
+                "ink",
+                "ink_soft",
+                "background"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text Color"
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "enum": [
+                "box_fill",
+                "ink",
+                "ink_soft",
+                "accent1",
+                "accent2",
+                "danger",
+                "ok",
+                "surface1",
+                "surface2",
+                "surface3",
+                "surface_danger"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fill"
+        },
+        "hidden": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hidden"
+        }
+      },
+      "title": "ElementEdit",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "locator": {
+          "$ref": "#/$defs/SourceLocator"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period"
+        },
+        "entity": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity"
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Denominator"
+        },
+        "metric_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricBasis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_revision": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "excerpt": {
+          "minLength": 1,
+          "title": "Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "locator",
+        "source_revision",
+        "excerpt"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "EvidenceComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "claim_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "left_evidence_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Left Evidence Id",
+          "type": "string"
+        },
+        "right_evidence_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Right Evidence Id",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "entity",
+            "period"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "unit_normalization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitNormalization"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "claim_id",
+        "left_evidence_id",
+        "right_evidence_id",
+        "axis"
+      ],
+      "title": "EvidenceComparison",
+      "type": "object"
+    },
+    "MatrixRow": {
+      "description": "행렬 행 하나 (2026-09-07 DB-4). 왼쪽 분류 셀(category)은 항상 있고, 가운데 대표 항목\n(primary)과 오른쪽 나열(items)은 선택이라 없으면 그 자리를 차지하지 않는다(cards의\nbadge/tail과 같은 규칙).\n\n표(TableSlots)와 다른 점: 표는 열 이름이 있는 균일한 격자이고, matrix는 분류축이 왼쪽에\n고정된 행 나열이라 열 이름이 없고 행마다 가운데/오른쪽 내용의 유무가 달라질 수 있다.",
+      "properties": {
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "primary": {
+          "default": "",
+          "title": "Primary",
+          "type": "string"
+        },
+        "items": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "category"
+      ],
+      "title": "MatrixRow",
+      "type": "object"
+    },
+    "MatrixSlots": {
+      "description": "분류 행 3~6개를 전폭 행으로 쌓는다 (2026-09-07 DB-4). process와 같은 이유로 결론과\n각주에 대응하는 자리가 없다: 행 나열 자체가 내용이라 공통 결론이 필수가 아니다.",
+      "properties": {
+        "template": {
+          "const": "matrix",
+          "default": "matrix",
+          "title": "Template",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/MatrixRow"
+          },
+          "maxItems": 6,
+          "minItems": 3,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "title": "MatrixSlots",
+      "type": "object"
+    },
+    "MetricBasis": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "entity": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entity"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricPeriod"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MetricDenominator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "MetricBasis",
+      "type": "object"
+    },
+    "MetricDenominator": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "population",
+            "unknown"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "definition": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "MetricDenominator",
+      "type": "object"
+    },
+    "MetricPeriod": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "grain": {
+          "enum": [
+            "month",
+            "quarter",
+            "year",
+            "point",
+            "custom"
+          ],
+          "title": "Grain",
+          "type": "string"
+        },
+        "aggregation": {
+          "enum": [
+            "sum",
+            "average",
+            "ratio",
+            "point",
+            "other"
+          ],
+          "title": "Aggregation",
+          "type": "string"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "grain",
+        "aggregation",
+        "coverage"
+      ],
+      "title": "MetricPeriod",
+      "type": "object"
+    },
+    "ProcessSlots": {
+      "description": "번호 단계 3~6개를 전폭 행으로 쌓는다 (2026-09-07 DB-3). 사용자가 요구한 \"플로우차트\"의\n실제 형태다. cards와 같은 이유로 결론과 각주에 대응하는 자리가 없다: 단계 나열 자체가\n내용이라 공통 결론이 필수가 아니다.",
+      "properties": {
+        "template": {
+          "const": "process",
+          "default": "process",
+          "title": "Template",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/ProcessStep"
+          },
+          "maxItems": 6,
+          "minItems": 3,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "title": "ProcessSlots",
+      "type": "object"
+    },
+    "ProcessStep": {
+      "description": "번호 단계 하나 (2026-09-07 DB-3). 번호는 데이터에 두지 않고 렌더 순서(자동 채번)에서\n나온다: 장 제목이 슬롯이 아니라 구조안 순서(chapter.topic)에서 오는 것과 같은 원칙이다.\nsubtitle과 notes는 선택이라 없으면 그 자리를 차지하지 않는다(cards의 badge/tail과 같은 규칙).",
+      "properties": {
+        "heading": {
+          "title": "Heading",
+          "type": "string"
+        },
+        "subtitle": {
+          "default": "",
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "heading"
+      ],
+      "title": "ProcessStep",
+      "type": "object"
+    },
+    "ReportBrief": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_question": {
+          "minLength": 1,
+          "title": "Decision Question",
+          "type": "string"
+        },
+        "audience": {
+          "default": "",
+          "title": "Audience",
+          "type": "string"
+        },
+        "report_type": {
+          "default": "research",
+          "enum": [
+            "research",
+            "approval",
+            "strategy",
+            "weekly",
+            "business",
+            "monthly",
+            "data",
+            "project",
+            "results",
+            "ir"
+          ],
+          "title": "Report Type",
+          "type": "string"
+        },
+        "reading_profile": {
+          "default": "미지정",
+          "minLength": 1,
+          "title": "Reading Profile",
+          "type": "string"
+        },
+        "constraints": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        }
+      },
+      "required": [
+        "decision_question"
+      ],
+      "title": "ReportBrief",
+      "type": "object"
+    },
+    "RewriteReview": {
+      "additionalProperties": false,
+      "description": "재작성 당시 보존한 본문 기록. 후속 편집의 검수 승인 원장이 아니다.",
+      "properties": {
+        "source_plan_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Plan Fingerprint",
+          "type": "string"
+        },
+        "preserved_chapter_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preserved Chapter Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_plan_fingerprint",
+        "preserved_chapter_ids"
+      ],
+      "title": "RewriteReview",
+      "type": "object"
+    },
+    "Slide": {
+      "properties": {
+        "chapter_id": {
+          "title": "Chapter Id",
+          "type": "string"
+        },
+        "eyebrow": {
+          "default": "",
+          "title": "Eyebrow",
+          "type": "string"
+        },
+        "subtitle": {
+          "default": "",
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "slots": {
+          "discriminator": {
+            "mapping": {
+              "bullet_box": "#/$defs/BulletBoxSlots",
+              "callout": "#/$defs/CalloutSlots",
+              "cards": "#/$defs/CardsSlots",
+              "compare2": "#/$defs/CompareSlots",
+              "cover": "#/$defs/CoverSlots",
+              "diagram": "#/$defs/DiagramSlots",
+              "divider": "#/$defs/DividerSlots",
+              "matrix": "#/$defs/MatrixSlots",
+              "process": "#/$defs/ProcessSlots",
+              "summary": "#/$defs/SummarySlots",
+              "table": "#/$defs/TableSlots"
+            },
+            "propertyName": "template"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CoverSlots"
+            },
+            {
+              "$ref": "#/$defs/SummarySlots"
+            },
+            {
+              "$ref": "#/$defs/BulletBoxSlots"
+            },
+            {
+              "$ref": "#/$defs/TableSlots"
+            },
+            {
+              "$ref": "#/$defs/CompareSlots"
+            },
+            {
+              "$ref": "#/$defs/DividerSlots"
+            },
+            {
+              "$ref": "#/$defs/CalloutSlots"
+            },
+            {
+              "$ref": "#/$defs/CardsSlots"
+            },
+            {
+              "$ref": "#/$defs/ProcessSlots"
+            },
+            {
+              "$ref": "#/$defs/MatrixSlots"
+            },
+            {
+              "$ref": "#/$defs/DiagramSlots"
+            }
+          ],
+          "title": "Slots"
+        },
+        "chart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChartSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text_spans": {
+          "items": {
+            "$ref": "#/$defs/TextSpan"
+          },
+          "maxItems": 100,
+          "title": "Text Spans",
+          "type": "array"
+        },
+        "direct_edits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ElementEdit"
+          },
+          "title": "Direct Edits",
+          "type": "object"
+        }
+      },
+      "required": [
+        "chapter_id",
+        "slots"
+      ],
+      "title": "Slide",
+      "type": "object"
+    },
+    "SourceLocator": {
+      "additionalProperties": false,
+      "description": "sources/에 저장된 추출 텍스트의 1부터 시작하는 행 범위 (양끝 포함).",
+      "properties": {
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "line_start",
+        "line_end"
+      ],
+      "title": "SourceLocator",
+      "type": "object"
+    },
+    "StoryChapter": {
+      "additionalProperties": false,
+      "properties": {
+        "chapter_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Chapter Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "answer",
+            "context",
+            "evidence",
+            "risk",
+            "action",
+            "cover",
+            "divider"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "claim_ids": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "chapter_id",
+        "role",
+        "claim_ids"
+      ],
+      "title": "StoryChapter",
+      "type": "object"
+    },
+    "StoryPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "default": "q2a-v1",
+          "enum": [
+            "q2a-v1",
+            "q2b-v1",
+            "q2c-v1",
+            "q2e-v1"
+          ],
+          "title": "Version",
+          "type": "string"
+        },
+        "brief": {
+          "$ref": "#/$defs/ReportBrief"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "minItems": 1,
+          "title": "Claims",
+          "type": "array"
+        },
+        "answer_claim_ids": {
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Answer Claim Ids",
+          "type": "array"
+        },
+        "chapters": {
+          "items": {
+            "$ref": "#/$defs/StoryChapter"
+          },
+          "minItems": 1,
+          "title": "Chapters",
+          "type": "array"
+        },
+        "unanswered_questions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Unanswered Questions",
+          "type": "array"
+        },
+        "comparisons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceComparison"
+          },
+          "title": "Comparisons",
+          "type": "array"
+        },
+        "comparison_results": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ComparisonAssessment"
+          },
+          "title": "Comparison Results",
+          "type": "array"
+        },
+        "derivations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Derivation"
+          },
+          "title": "Derivations",
+          "type": "array"
+        },
+        "derived_values": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DerivedValue"
+          },
+          "title": "Derived Values",
+          "type": "array"
+        },
+        "input_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "rewrite_review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RewriteReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "brief",
+        "evidence",
+        "claims",
+        "answer_claim_ids",
+        "chapters",
+        "unanswered_questions",
+        "input_fingerprint"
+      ],
+      "title": "StoryPlan",
+      "type": "object"
+    },
+    "Structure": {
+      "properties": {
+        "chapters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Chapter"
+          },
+          "title": "Chapters",
+          "type": "array"
+        },
+        "story_plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StoryPlan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Structure",
+      "type": "object"
+    },
+    "SummarySlots": {
+      "properties": {
+        "template": {
+          "const": "summary",
+          "default": "summary",
+          "title": "Template",
+          "type": "string"
+        },
+        "conclusion": {
+          "title": "Conclusion",
+          "type": "string"
+        },
+        "points": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Bullet"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "conclusion"
+      ],
+      "title": "SummarySlots",
+      "type": "object"
+    },
+    "TableSlots": {
+      "properties": {
+        "template": {
+          "const": "table",
+          "default": "table",
+          "title": "Template",
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "footnote": {
+          "default": "",
+          "title": "Footnote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "title": "TableSlots",
+      "type": "object"
+    },
+    "TextSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "slot": {
+          "enum": [
+            "eyebrow",
+            "subtitle",
+            "text",
+            "conclusion",
+            "bullets"
+          ],
+          "title": "Slot",
+          "type": "string"
+        },
+        "index": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "minimum": 1,
+          "title": "End",
+          "type": "integer"
+        },
+        "role": {
+          "enum": [
+            "bold",
+            "accent"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "text_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Text Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slot",
+        "start",
+        "end",
+        "role",
+        "text_sha256"
+      ],
+      "title": "TextSpan",
+      "type": "object"
+    },
+    "UnitConversion": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_version": {
+          "const": "unit-scale-v1",
+          "default": "unit-scale-v1",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "evidence_id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "original_value": {
+          "title": "Original Value",
+          "type": "string"
+        },
+        "original_unit": {
+          "enum": [
+            "원",
+            "천원",
+            "만원",
+            "백만원",
+            "억원",
+            "명",
+            "천명",
+            "건",
+            "천건"
+          ],
+          "title": "Original Unit",
+          "type": "string"
+        },
+        "target_unit": {
+          "enum": [
+            "원",
+            "천원",
+            "만원",
+            "백만원",
+            "억원",
+            "명",
+            "천명",
+            "건",
+            "천건"
+          ],
+          "title": "Target Unit",
+          "type": "string"
+        },
+        "factor_numerator": {
+          "title": "Factor Numerator",
+          "type": "string"
+        },
+        "factor_denominator": {
+          "title": "Factor Denominator",
+          "type": "string"
+        },
+        "normalized_value": {
+          "title": "Normalized Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "original_value",
+        "original_unit",
+        "target_unit",
+        "factor_numerator",
+        "factor_denominator",
+        "normalized_value"
+      ],
+      "title": "UnitConversion",
+      "type": "object"
+    },
+    "UnitNormalization": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_version": {
+          "const": "unit-scale-v1",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "target_unit": {
+          "enum": [
+            "원",
+            "천원",
+            "만원",
+            "백만원",
+            "억원",
+            "명",
+            "천명",
+            "건",
+            "천건"
+          ],
+          "title": "Target Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_version",
+        "target_unit"
+      ],
+      "title": "UnitNormalization",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "meta": {
+      "$ref": "#/$defs/DeckMeta"
+    },
+    "structure": {
+      "$ref": "#/$defs/Structure",
+      "default": {
+        "chapters": [],
+        "story_plan": null
+      }
+    },
+    "slides": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Slide"
+      },
+      "title": "Slides",
+      "type": "array"
+    },
+    "document_review": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DocumentChangeReview"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "meta"
+  ],
+  "title": "Deck",
+  "type": "object"
+}
