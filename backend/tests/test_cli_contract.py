@@ -147,3 +147,43 @@ def test_json_mode_writes_only_json_to_stdout(tmp_path, capsys, command):
     main(argv)
     out = capsys.readouterr().out
     json.loads(out)  # 표준 출력 전체가 JSON 하나다
+
+
+@pytest.mark.parametrize("command", ["export", "quality"])
+def test_json_slide_for_unknown_chapter_is_deck_invalid(tmp_path, capsys, command):
+    deck_path = tmp_path / "deck.json"
+    deck_path.write_text(json.dumps({
+        "meta": {"title": "덱"},
+        "structure": {"chapters": [{"id": "c1", "topic": "개요", "template": "bullet_box"}]},
+        "slides": [{"chapter_id": "없는장", "slots": {"template": "bullet_box", "conclusion": "결론"}}],
+    }), encoding="utf-8")
+    argv = [command, str(deck_path), "--json"] + (["--out", str(tmp_path / "out")] if command == "export" else [])
+    code, result, _ = _run(capsys, argv)
+    assert code == 1 and result["reason"] == "deck_invalid"
+    assert "없는장" in result["message"]
+
+
+def test_export_and_quality_need_no_ai_login_or_network(tmp_path):
+    """작업 6: CLI 경로는 Claude, Codex 구독 로그인과 네트워크 없이 돈다. 빈 홈 폴더와 막힌 프록시로 실행하고
+    AI 연결 모듈을 불러오지 않는지 본다."""
+    import subprocess
+    import sys
+
+    deck_path = write_case("sample_deck", tmp_path / "in")
+    home = tmp_path / "home"
+    home.mkdir()
+    script = (
+        "import sys\n"
+        "from slidecaptain.__main__ import main\n"
+        f"q = main(['quality', {str(deck_path)!r}, '--json'])\n"
+        f"e = main(['export', {str(deck_path)!r}, '--out', {str(tmp_path / 'out')!r}, '--json', '--preview'])\n"
+        "loaded = [m for m in sys.modules if m.split('.')[0] in ('claude_agent_sdk', 'mcp', 'httpx', 'anthropic')"
+        " or m in ('slidecaptain.pipeline.connections', 'slidecaptain.pipeline.subscription')]\n"
+        "sys.stderr.write(f'RESULT {q} {e} {loaded}\\n')\n"
+    )
+    env = {**__import__("os").environ, "HOME": str(home), "USERPROFILE": str(home),
+           "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "NO_PROXY": ""}
+    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, encoding="utf-8",
+                          env=env, timeout=300)
+    line = [row for row in done.stderr.splitlines() if row.startswith("RESULT ")][-1]
+    assert line == "RESULT 2 0 []", done.stderr

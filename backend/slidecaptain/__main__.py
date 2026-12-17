@@ -217,7 +217,10 @@ def _run_quality(args) -> int:
     except _CliFailure as failure:
         return _fail(args, "quality", failure)
     except (OSError, ValueError, StorageError) as e:
-        return _fail(args, "quality", _CliFailure("quality_failed", f"사전 점검을 수행하지 못했습니다: {e}"))
+        # 장 ID가 구조안에 없는 것처럼 스키마 밖 규칙에 걸린 덱은 deck_invalid다. 자료 폴더 읽기 실패는 quality_failed다
+        reason = "deck_invalid" if isinstance(e, ValueError) else "quality_failed"
+        errors = _validation_errors(e) if isinstance(e, ValidationError) else [{"field": "", "message": str(e)}]
+        return _fail(args, "quality", _CliFailure(reason, f"사전 점검을 수행하지 못했습니다: {e}", errors=errors))
     # 2는 '아직 제출 가능하지 않음'이다. 실행 오류(1)와 구분한다.
     code = 0 if report.final_export_allowed else 2
     if args.json:
