@@ -60,9 +60,10 @@ python -m slidecaptain check   <pptx> [--checker 경로] [--mode reading] [--jso
 ## 슬라이드 검사기
 
 - 검사기는 이 저장소에 없습니다. 위치는 `--checker` 옵션, 환경 변수 `SLIDECAPTAIN_SLIDE_CHECK`, 기본값 `/workspace/design/tools/slide_check/slide_check.py` 순서로 정합니다.
-- 실행 모양: `<파이썬> <검사기> <pptx> --mode <모드> [SLIDECAPTAIN_SLIDE_CHECK_ARGS의 추가 인자]`. 검사기가 `.py`가 아니면 직접 실행합니다. 제한 시간은 300초입니다.
+- 실행 모양: `<파이썬> <검사기> <pptx> --mode <모드>`. 팀 박스에서는 이 기본 호출(`--mode reading`)만 쓰면 됩니다. 검사기가 `.py`가 아니면 직접 실행합니다. 제한 시간은 300초입니다.
+- `SLIDECAPTAIN_SLIDE_CHECK_ARGS`는 검사기에 인자를 더 붙여야 할 때만 쓰는 선택 설정입니다. 지금 팀 검사기가 받는 옵션은 `--mode {reading,speaking}`과 `--json`뿐이라 보통은 비워 둡니다.
 - 검사기가 없으면 통과로 치지 않고 `checker_missing`(종료 코드 3)으로 실패합니다.
-- 내부 표시 목록(외부 표시어, 금지 문구 같은 목록)과 그 내용은 이 공개 저장소에 넣지 않습니다. 목록 경로는 `SLIDECAPTAIN_SLIDE_CHECK_ARGS`로 검사기에 넘깁니다. 이 저장소에 목록 파일이나 검사기가 추적되지 않는지 `test_slide_check_cli.py`가 확인합니다.
+- 내부 표시 목록(외부 표시어, 금지 문구 같은 목록)과 그 내용은 이 공개 저장소에 넣지 않습니다. 팀 검사기가 그 목록을 자기 안의 고정 경로로 읽으므로 이 저장소는 목록 경로를 넘기지 않습니다. 이 저장소에 목록 파일이나 검사기가 추적되지 않는지 `test_slide_check_cli.py`가 확인합니다.
 - 검사기 자체는 이 저장소에서 고치지 않습니다.
 
 ## 로그인과 네트워크

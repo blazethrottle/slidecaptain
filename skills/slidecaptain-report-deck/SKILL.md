@@ -31,7 +31,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .
    - `preview.status`가 `"unavailable"`이면 `preview.reason`을 그대로 보고한다. 미리보기 없이 PPTX만 넘겨도 된다.
    - 같은 폴더에 다시 내보내면 새 판(`_v002`)이 생긴다. 이전 판을 지우지 않는다.
 4. **그림 확인.** `preview.images`의 PNG를 열어 글자 넘침, 겹침, 빈 장이 없는지 본다. 이 그림은 LibreOffice 그림이라 PowerPoint와 다를 수 있다. 문제가 보이면 1로 돌아가 내용을 줄이거나 장을 나눈다. 배치 수치를 deck.json에 넣어 맞추려 하지 않는다.
-5. **슬라이드 검사기.** `export`에 `--check`를 붙이거나, 이미 만든 PPTX에 `python -m slidecaptain check <pptx> --json`을 실행한다. 검사기 위치는 `SLIDECAPTAIN_SLIDE_CHECK`(기본 `/workspace/design/tools/slide_check/slide_check.py`), 내부 목록 경로 같은 추가 인자는 `SLIDECAPTAIN_SLIDE_CHECK_ARGS`로 준다. 종료 코드 0만 통과다. `checker_missing`이면 통과로 보고하지 말고 「검사기 없음」과 PPTX 경로를 보고한다. 검사기와 내부 목록은 고치지도 저장소에 복사하지도 않는다.
+5. **슬라이드 검사기.** `export`에 `--check`를 붙이거나, 이미 만든 PPTX에 `python -m slidecaptain check <pptx> --json`을 실행한다. 검사기 위치는 `SLIDECAPTAIN_SLIDE_CHECK`(기본 `/workspace/design/tools/slide_check/slide_check.py`), 호출은 기본(`--mode reading`)으로 충분하다. 내부 목록은 검사기가 스스로 읽으므로 따로 넘기지 않는다(`SLIDECAPTAIN_SLIDE_CHECK_ARGS`는 보통 비워 둔다). 종료 코드 0만 통과다. `checker_missing`이면 통과로 보고하지 말고 「검사기 없음」과 PPTX 경로를 보고한다. 검사기와 내부 목록은 고치지도 저장소에 복사하지도 않는다.
 6. **사람 검토 요청.** 통과 판정은 사람이 한다. PPTX 경로, 검토용 HTML 경로, 사전 점검 요약(실패 항목), 렌더러, 검사기 결과를 보고하고 검토를 요청한다. 에이전트가 스스로 점수를 매겨 완료로 치지 않는다.
 
 ## 하지 말 것
