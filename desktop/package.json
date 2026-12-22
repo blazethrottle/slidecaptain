@@ -24,7 +24,8 @@
     "node-gyp": {
       "undici": "6.29.1"
     },
-    "tar": "^8.0.4"
+    "tar": "^8.0.4",
+    "plist": "5.0.1"
   },
   "build": {
     "appId": "com.slidecaptain.desktop",
