@@ -10,7 +10,7 @@
   "structure": {
     "chapters": [
       {"id": "ch01", "topic": "표지", "conclusion": "", "template": "cover", "source_refs": []},
-      {"id": "ch02", "topic": "핵심 요약", "conclusion": "3개 시장 중 1곳이 진입 요건을 충족", "template": "summary", "source_refs": []},
+      {"id": "ch02", "topic": "B 시장 제휴 진출이 유력한 선택지", "conclusion": "3개 시장 중 1곳이 진입 요건을 충족", "template": "summary", "source_refs": []},
       {"id": "ch03", "topic": "1부: 시장 현황", "conclusion": "", "template": "divider", "source_refs": []},
       {"id": "ch04", "topic": "시장 규모와 성장률", "conclusion": "성장률 기준으로는 B 시장이 우위", "template": "bullet_box", "source_refs": []},
       {"id": "ch05", "topic": "시장별 지표 비교", "conclusion": "", "template": "table", "source_refs": []},
@@ -27,8 +27,7 @@
     {"chapter_id": "ch03", "slots": {"template": "divider", "section_no": "1", "section_title": "시장 현황"}},
     {"chapter_id": "ch04", "slots": {"template": "bullet_box", "bullets": [
       {"text": "A 시장: 규모 최대, 성장 정체", "level": 0},
-      {"text": "B 시장: 규모 중간, 연 12% 성장", "level": 0},
-      {"text": "성장 동인: 구독형 소비 확산", "level": 1},
+      {"text": "B 시장: 규모 중간, 구독형 소비 확산으로 연 12% 성장", "level": 0},
       {"text": "C 시장: 규모 최소, 규제 불확실성", "level": 0}
     ], "conclusion": "성장률 기준으로는 B 시장이 우위", "footnote": "주: 규모는 2025년 공개 통계 기준"}},
     {"chapter_id": "ch05", "slots": {"template": "table", "columns": ["지표", "A 시장", "B 시장", "C 시장"], "rows": [

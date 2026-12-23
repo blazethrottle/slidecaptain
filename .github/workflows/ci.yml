@@ -178,9 +178,12 @@ jobs:
           python-version: "3.13"
 
       - name: Python 의존성 검사 (pip-audit)
+        # 대상 권고: CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, Pillow ImageMath 정수 나눗셈 오버플로) 1건 한정 임시 예외
+        # 예외 사유: Pillow 13.0.0 기준 수정판 미출시, 앱 코드 내 PIL.ImageMath 미사용
+        # 제거 조건: Pillow 수정판 출시 시 backend/requirements-release.txt 버전을 올리고 --ignore-vuln CVE-2026-137940 예외를 즉시 제거
         run: |
           python -m pip install pip-audit
-          python -m pip_audit -r backend/requirements-release.txt --no-deps --disable-pip --progress-spinner=off
+          python -m pip_audit -r backend/requirements-release.txt --no-deps --disable-pip --progress-spinner=off --ignore-vuln CVE-2026-137940
 
       - uses: actions/setup-node@v4
         with:
