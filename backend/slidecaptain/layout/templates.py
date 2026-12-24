@@ -660,15 +660,17 @@ def _build_cards(
         text_color = readable_text_color(fill, light=c.background, dark=c.text) if fill else c.text
         paras: list[Para] = []
         reserved = s.card_heading_height + s.card_heading_gap
+        # 배지와 꼬리 라벨은 읽는 글자라 각주(9pt)가 아니라 라벨 크기(eyebrow_pt, 10.5pt)를 쓴다
+        # (2026-12-17 슬라이드 검사기 이름표 하한 10.5pt, monkey-mailbox #395)
         if card.badge:
             paras.append(Para(
-                text=card.badge, font_pt=r.footnote_pt, bold=True, color=text_color,
-                lines=_para_lines(card.badge, inner_w, r.footnote_pt, True, preset, metrics),
+                text=card.badge, font_pt=r.eyebrow_pt, bold=True, color=text_color,
+                lines=_para_lines(card.badge, inner_w, r.eyebrow_pt, True, preset, metrics),
             ))
             reserved += s.card_badge_height + s.card_badge_gap
             if (bw := _fixed_height_warning(
                 chapter, f"{name}_badge", card.badge, inner_w, s.card_badge_height,
-                r.footnote_pt, True, preset, metrics,
+                r.eyebrow_pt, True, preset, metrics,
             )) is not None:
                 warnings.append(bw)
         paras.append(Para(
@@ -689,12 +691,12 @@ def _build_cards(
             warnings.append(_measure_warning(chapter, name, measure.total_height_pt, bullets_h))
         if card.tail:
             paras.append(Para(
-                text=card.tail, font_pt=r.footnote_pt, color=text_color,
-                lines=_para_lines(card.tail, inner_w, r.footnote_pt, False, preset, metrics),
+                text=card.tail, font_pt=r.eyebrow_pt, color=text_color,
+                lines=_para_lines(card.tail, inner_w, r.eyebrow_pt, False, preset, metrics),
             ))
             if (twn := _fixed_height_warning(
                 chapter, f"{name}_tail", card.tail, inner_w, s.card_tail_height,
-                r.footnote_pt, False, preset, metrics,
+                r.eyebrow_pt, False, preset, metrics,
             )) is not None:
                 warnings.append(twn)
         return Frame(
