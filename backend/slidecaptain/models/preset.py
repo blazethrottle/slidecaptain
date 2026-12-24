@@ -10,6 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 BODY_MIN_PT = 12.0
 FOOTNOTE_MIN_PT = 9.0
+# eyebrow(제목 위 분류 라벨) 하한. 2026-12-17 mailbox #405(CTO 검토 권고)로 각주 하한 9pt에서 기본값 10.5pt로 올렸다.
+# 9pt를 preset_overrides로 다시 만들 수 있던 구멍을 막는다
+EYEBROW_MIN_PT = 10.5
 _MIN_CONTENT_PT = 100.0  # 표, 카드, 불릿 영역이 실제로 그려질 수 있는 내용 폭과 높이의 하한 (5A A 계획서 태스크 A3)
 
 HexColor = Annotated[str, Field(pattern=r"^[0-9A-Fa-f]{6}$")]
@@ -47,9 +50,11 @@ class FontRoles(BaseModel):
         for name in ("body_pt", "box_pt", "table_pt"):
             if getattr(self, name) < BODY_MIN_PT:
                 raise ValueError(f"{name}은 본문 하한 {BODY_MIN_PT}pt 아래로 내릴 수 없습니다")
-        for name in ("footnote_pt", "page_number_pt", "eyebrow_pt"):
+        for name in ("footnote_pt", "page_number_pt"):
             if getattr(self, name) < FOOTNOTE_MIN_PT:
                 raise ValueError(f"{name}은 각주 하한 {FOOTNOTE_MIN_PT}pt 아래로 내릴 수 없습니다")
+        if self.eyebrow_pt < EYEBROW_MIN_PT:
+            raise ValueError(f"eyebrow_pt는 라벨 하한 {EYEBROW_MIN_PT}pt 아래로 내릴 수 없습니다")
         return self
 
 
